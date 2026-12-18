@@ -14,18 +14,17 @@ from dash import dash_table
 from dash import dcc, html, Input, Output, State
 
 
+# Load the VisionAgent API key from the .env file
+load_dotenv()
+
 # Initialize Dash with a Bootstrap theme
 app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
 
 # Layout
 app.layout = dbc.Container(
     [
-        # Hidden store for API key
-        dcc.Store(id="api_key", storage_type="session"),
         # Hidden store for detection results
         dcc.Store(id="detection_store", storage_type="memory"),
-        # A hidden element to trigger loading the key on startup
-        html.Div("", id="load-api-key-div", style={"display": "none"}),
         # Title
         dbc.Row(
             dbc.Col(
@@ -230,16 +229,6 @@ def draw_bounding_boxes(decoded_image, detections, prompt_colors):
 
 
 @app.callback(
-    Output("api_key", "data"),
-    Input("load-api-key-div", "children"),
-)
-def store_api_key(_):
-    load_dotenv()
-    api_key = os.getenv("VISIONAGENT_API_KEY")
-    return api_key
-
-
-@app.callback(
     Output("uploaded-image-container", "children"),
     Output("detection-results", "children"),
     Output("annotated-image-container", "children"),
@@ -269,14 +258,14 @@ def display_uploaded_image(contents):
     Input("detect-button", "n_clicks"),
     State("upload-image", "contents"),
     State("input-prompts", "value"),
-    State("api_key", "data"),
     prevent_initial_call=True,
 )
-def detect_objects(n_clicks, uploaded_image_contents, prompt_text, api_key):
+def detect_objects(n_clicks, uploaded_image_contents, prompt_text):
     if not uploaded_image_contents:
         return ("No image uploaded yet.", None, None)
     if not prompt_text:
         return ("Please enter at least one prompt.", None, None)
+    api_key = os.getenv("VISIONAGENT_API_KEY")
     if not api_key:
         return (
             "API key missing. Please ensure you have saved your API key.",

@@ -17,7 +17,7 @@ This project is an interactive web application for object detection in images, b
 
 ## Prerequisites
 
-- Python 3.7 or higher
+- Python 3.10 or higher
 - A modern web browser (Chrome, Firefox, Safari, or Edge)
 - VisionAgent API key
   - To get a VisionAgent API key:
@@ -31,7 +31,7 @@ This project is an interactive web application for object detection in images, b
 1. Clone this repository:
 ```bash
 git clone https://github.com/cristinafernandes/agentvision_app
-cd visionagent_app
+cd agentvision_app
 ```
 
 2. Install the required dependencies:
